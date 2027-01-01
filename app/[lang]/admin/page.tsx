@@ -13,6 +13,7 @@ import {
   getAllInvoices,
   getStudios,
 } from "@/lib/db/repositories";
+import { getStore } from "@/lib/db/store";
 import { Card } from "@/components/ui/Card";
 import { Badge, getStatusTone } from "@/components/ui/Badge";
 import { LocalizedLink } from "@/components/layout/LocalizedLink";
@@ -88,7 +89,12 @@ export default async function AdminDashboardPage({
             {dict.adminPortal.nav.dashboard}
           </h1>
         </div>
-        <ResetDemoButton label={dict.adminPortal.resetDemo} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={getStore().mode === "upstash" ? "olive" : "sandstone"}>
+            {getStore().mode === "upstash" ? "Upstash Redis Live" : "In Memory Mode"}
+          </Badge>
+          <ResetDemoButton label={dict.adminPortal.resetDemo} />
+        </div>
       </div>
 
       {/* KPI Cards */}

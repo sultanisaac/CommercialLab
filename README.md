@@ -50,7 +50,7 @@ DEMO_MODE=true
 
 ### Switching on Production Services
 
-1. **Upstash Redis**: Add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. The repository layer (`lib/db/store.ts`) automatically switches from the in memory store to `@upstash/redis` with Lua atomic slot holds and `@upstash/ratelimit`.
+1. **Upstash Redis**: Add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or connect Vercel Upstash integration which provides `KV_REST_API_URL` and `KV_REST_API_TOKEN`; both pairs are auto detected). The repository layer (`lib/db/store.ts`) automatically switches from the in memory store to `@upstash/redis` with Lua atomic slot holds and `@upstash/ratelimit`.
 2. **Xendit Live / Test Invoices**: Add `XENDIT_SECRET_KEY` and `XENDIT_CALLBACK_TOKEN`, and configure Xendit webhook URL to `https://your-domain.com/api/webhooks/xendit`. When `XENDIT_SECRET_KEY` is present, `/api/bookings` creates real Xendit invoices supporting QRIS, Virtual Accounts, ewallets, and cards.
 3. **Vercel Blob Storage**: Add `BLOB_READ_WRITE_TOKEN` to switch `lib/storage.ts` from `PrototypeStorageProvider` to `VercelBlobStorageProvider` for direct deliverable uploads.
 4. **Session Secret**: Set a strong random string in `SESSION_SECRET` in production for HMAC SHA256 session cookie signing.

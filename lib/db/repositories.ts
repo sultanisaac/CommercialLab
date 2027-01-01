@@ -27,8 +27,8 @@ let seedingPromise: Promise<void> | null = null;
 
 export async function ensureSeeded(): Promise<void> {
   const store = getStore();
-  const already = await store.get<string>(SEED_FLAG_KEY);
-  if (already === "1") return;
+  const already = await store.get<string | number>(SEED_FLAG_KEY);
+  if (String(already) === "1" || String(already) === "seeded") return;
 
   if (!seedingPromise) {
     seedingPromise = seedDatabase(false).finally(() => {
@@ -68,8 +68,8 @@ export async function seedDatabase(forceReset = false): Promise<void> {
       "webhook:",
     ]);
   } else {
-    const already = await store.get<string>(SEED_FLAG_KEY);
-    if (already === "1") return;
+    const already = await store.get<string | number>(SEED_FLAG_KEY);
+    if (String(already) === "1" || String(already) === "seeded") return;
   }
 
   // Studios

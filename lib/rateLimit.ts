@@ -1,5 +1,6 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { getUpstashCredentials } from "@/lib/db/store";
 
 interface MemoryBucket {
   count: number;
@@ -16,12 +17,11 @@ export async function checkRateLimit(
   limit = 20,
   windowSeconds = 60
 ): Promise<{ success: boolean; remaining: number }> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const creds = getUpstashCredentials();
 
-  if (url && token) {
+  if (creds) {
     try {
-      const redis = new Redis({ url, token });
+      const redis = new Redis({ url: creds.url, token: creds.token });
       const rl = new Ratelimit({
         redis,
         limiter: Ratelimit.slidingWindow(limit, `${windowSeconds} s`),

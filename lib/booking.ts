@@ -105,12 +105,24 @@ export async function getStudioAvailability(
   const todayKey = getJakartaDateKey();
   const nowHour = getJakartaHourNow();
 
-  const slots: HourSlotAvailability[] = [];
-
+  const hours: number[] = [];
   for (let h = settings.openHour; h < settings.closeHour; h++) {
-    const hh = String(h).padStart(2, "0");
-    const slotKey = `slot:${studioSlug}:${compact}:${hh}`;
-    const raw = await store.get<string>(slotKey);
+    hours.push(h);
+  }
+
+  const [slotRawValues, allGear] = await Promise.all([
+    Promise.all(
+      hours.map((h) => {
+        const hh = String(h).padStart(2, "0");
+        return store.get<string | number>(`slot:${studioSlug}:${compact}:${hh}`);
+      })
+    ),
+    getAllGear(),
+  ]);
+
+  const slots: HourSlotAvailability[] = hours.map((h, idx) => {
+    const rawVal = slotRawValues[idx];
+    const raw = rawVal != null ? String(rawVal) : null;
     const rateInfo = getHourRateInfo(studio, dateKey, h, settings);
 
     let state: SlotState = "available";
@@ -126,27 +138,30 @@ export async function getStudioAvailability(
       }
     }
 
-    slots.push({
+    return {
       hour: h,
       state,
       rate: rateInfo.effectiveRate,
       isPeak: rateInfo.isPeak,
       isOffPeak: rateInfo.isOffPeak,
       refId: raw || undefined,
-    });
-  }
+    };
+  });
 
-  const allGear = await getAllGear();
+  const gearHashes = await Promise.all(
+    allGear.map((gear) => store.hgetall(`gearuse:${gear.id}:${compact}`))
+  );
+
   const gearAvailability: Record<string, Record<number, number>> = {};
-  for (const gear of allGear) {
-    const usedHash = await store.hgetall(`gearuse:${gear.id}:${compact}`);
+  allGear.forEach((gear, idx) => {
+    const usedHash = gearHashes[idx] || {};
     const byHour: Record<number, number> = {};
-    for (let h = settings.openHour; h < settings.closeHour; h++) {
+    for (const h of hours) {
       const used = Number(usedHash[String(h)] ?? 0);
       byHour[h] = gear.status === "maintenance" ? 0 : Math.max(0, gear.stock - used);
     }
     gearAvailability[gear.id] = byHour;
-  }
+  });
 
   return { studio, date: dateKey, slots, gearAvailability };
 }
@@ -157,24 +172,27 @@ export async function getNextAvailableSlotsToday(): Promise<
   await ensureSeeded();
   const studios = await getStudios();
   const today = getJakartaDateKey();
-  const results: { studio: Studio; nextHour: number; rate: number; date: string }[] = [];
+  const tomorrow = getJakartaDateKey(new Date(Date.now() + 86400000));
 
-  for (const studio of studios) {
-    const avail = await getStudioAvailability(studio.slug, today);
-    if (!avail) continue;
-    const first = avail.slots.find((s) => s.state === "available");
-    if (first) {
-      results.push({ studio, nextHour: first.hour, rate: first.rate, date: today });
-    } else {
-      const tomorrow = getJakartaDateKey(new Date(Date.now() + 86400000));
+  const perStudio = await Promise.all(
+    studios.map(async (studio) => {
+      const avail = await getStudioAvailability(studio.slug, today);
+      const first = avail?.slots.find((s) => s.state === "available");
+      if (first) {
+        return { studio, nextHour: first.hour, rate: first.rate, date: today };
+      }
       const nextAvail = await getStudioAvailability(studio.slug, tomorrow);
       const nextSlot = nextAvail?.slots.find((s) => s.state === "available");
       if (nextSlot) {
-        results.push({ studio, nextHour: nextSlot.hour, rate: nextSlot.rate, date: tomorrow });
+        return { studio, nextHour: nextSlot.hour, rate: nextSlot.rate, date: tomorrow };
       }
-    }
-  }
-  return results;
+      return null;
+    })
+  );
+
+  return perStudio.filter(
+    (x): x is { studio: Studio; nextHour: number; rate: number; date: string } => Boolean(x)
+  );
 }
 
 export function getTierDiscountPercent(tier: MembershipTier): number {

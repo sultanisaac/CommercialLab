@@ -287,7 +287,8 @@ class MemoryKeyValueStore implements KeyValueStore {
     for (const h of hours) {
       const hh = String(h).padStart(2, "0");
       const slotKey = `slot:${studioSlug}:${dateCompact}:${hh}`;
-      const val = await this.get<string>(slotKey);
+      const raw = await this.get<string | number>(slotKey);
+      const val = raw != null ? String(raw) : "";
       if (val && (val === expectedValuePrefix || val.startsWith(expectedValuePrefix))) {
         await this.del(slotKey);
         releasedAny = true;
@@ -509,7 +510,8 @@ class UpstashKeyValueStore implements KeyValueStore {
     for (const h of hours) {
       const hh = String(h).padStart(2, "0");
       const slotKey = `slot:${studioSlug}:${dateCompact}:${hh}`;
-      const val = await this.get<string>(slotKey);
+      const raw = await this.get<string | number>(slotKey);
+      const val = raw != null ? String(raw) : "";
       if (val && (val === expectedValuePrefix || val.startsWith(expectedValuePrefix))) {
         await this.del(slotKey);
         releasedAny = true;
@@ -546,15 +548,31 @@ const globalForStore = globalThis as unknown as {
   __commercialLabStore?: KeyValueStore;
 };
 
+export function getUpstashCredentials(): { url: string; token: string } | null {
+  const url = (
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    ""
+  ).trim();
+  const token = (
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    ""
+  ).trim();
+  if (!url || !token) return null;
+  return { url, token };
+}
+
 export function getStore(): KeyValueStore {
+  const creds = getUpstashCredentials();
   if (!globalForStore.__commercialLabStore) {
-    const url = process.env.UPSTASH_REDIS_REST_URL;
-    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-    if (url && token) {
-      globalForStore.__commercialLabStore = new UpstashKeyValueStore(url, token);
+    if (creds) {
+      globalForStore.__commercialLabStore = new UpstashKeyValueStore(creds.url, creds.token);
     } else {
       globalForStore.__commercialLabStore = new MemoryKeyValueStore();
     }
+  } else if (creds && globalForStore.__commercialLabStore.mode === "memory") {
+    globalForStore.__commercialLabStore = new UpstashKeyValueStore(creds.url, creds.token);
   }
   return globalForStore.__commercialLabStore;
 }
