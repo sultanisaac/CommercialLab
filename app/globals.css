@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FAF9F6;
+  --color-linen: #F4F1EA;
+  --color-bone: #EAE5DC;
+  --color-mist: #E2DDD5;
+  --color-sandstone: #C8B9A6;
+  --color-taupe: #B3AAA0;
+  --color-umber: #5E554D;
+  --color-cocoa: #3A3631;
+  --color-charcoal: #1E1D1B;
+  --color-espresso: #181715;
+  --color-brick: #9A3B2E;
+  --color-rose: #E0A294;
+  --color-navy: #31517D;
+  --color-whatsapp: #25D366;
+  --color-olive: #6B7F5A;
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  --ivory: #FAF9F6;
+  --linen: #F4F1EA;
+  --bone: #EAE5DC;
+  --mist: #E2DDD5;
+  --sandstone: #C8B9A6;
+  --taupe: #B3AAA0;
+  --umber: #5E554D;
+  --cocoa: #3A3631;
+  --charcoal: #1E1D1B;
+  --espresso: #181715;
+  --brick: #9A3B2E;
+  --rose: #E0A294;
+  --navy: #31517D;
+  --whatsapp: #25D366;
+  --olive: #6B7F5A;
+}
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+.heading-hero {
+  font-size: clamp(2.15rem, 6vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.heading-xl {
+  font-size: clamp(1.85rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.heading-lg {
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.heading-md {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Form inputs: 16px on mobile prevents iOS Safari zoom */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Safe area utility for sticky mobile bars */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Subtle maintenance stripe background for blocked calendar slots */
+.bg-maintenance-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #EAE5DC,
+    #EAE5DC 6px,
+    #E2DDD5 6px,
+    #E2DDD5 12px
+  );
+}
+
+/* Focus visible ring for accessibility */
+:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.dark-surface :focus-visible {
+  outline-color: var(--sandstone);
+}
+
+/* Scrollbar styling for horizontal strips */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle motion respecting prefers-reduced-motion */
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-rise {
+  animation: fadeRise 0.55s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-rise {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print styling for invoices */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
